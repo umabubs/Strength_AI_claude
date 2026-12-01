@@ -1,6 +1,6 @@
 // My Strength AI service worker: keeps the app working offline.
 // It only touches its own caches (names starting "strength-ai-"), so it never clears Strength Log's.
-const VERSION="strength-ai-v0-4";
+const VERSION="strength-ai-v0-4-1";
 const PRECACHE=[
  "./",
  "index.html",

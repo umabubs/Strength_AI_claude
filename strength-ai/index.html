@@ -639,6 +639,9 @@ body.kp-open .rest{display:none}
 .semv{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .semv .btn{flex:none;min-width:0;width:auto}
 .semv .mv{display:inline-flex;align-items:center;justify-content:center;width:46px;min-width:46px;max-width:46px;padding:0;font-size:18px;text-align:center}
+.rolist{display:flex;flex-direction:column;gap:8px}
+.serow.ro{grid-template-columns:56px minmax(0,1fr) auto}
+.serow.ro .semv{grid-column:auto}
 
 </style>
 </head>
@@ -667,7 +670,7 @@ body.kp-open .rest{display:none}
 </div>
 
 <script>
-const HOST="pwa";const IMG=null;const APP_VERSION="0.4-ai";
+const HOST="pwa";const IMG=null;const APP_VERSION="0.4.1-ai";
 const ICON={
  today:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  guide:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
@@ -907,10 +910,10 @@ function viewToday(){
   html+=statusCard(nx);
   html+=`<div class="stack" style="gap:6px"><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>${w.name}</h1><div class="muted">${w.tag} · ${w.focus}</div></div>
   <div class="pills">${pills}</div>
-  <div class="planrow"><span>${esc(planSummary())}</span><span class="btns">${WBY[cur]?`<button class="btn sm" data-act="se-open" data-w="${cur}">Edit exercises</button>`:""}<button class="btn sm" data-act="goplan">Plan and custom</button></span></div>
+  <div class="planrow"><span>${esc(planSummary())}</span><span class="btns"><button class="btn sm ${S.reorder===cur?"primary":""}" data-act="ro-toggle">${S.reorder===cur?"Done reordering":"↑↓ Reorder"}</button>${WBY[cur]?`<button class="btn sm" data-act="se-open" data-w="${cur}">Edit exercises</button>`:""}<button class="btn sm" data-act="goplan">Plan and custom</button></span></div>
   <div class="weekbar"><div class="weekdots">${dots}</div><div class="txt"><b>BLOCK ${blockNum()} · WEEK ${wk} · ${W.name.toUpperCase()}</b><span class="muted">${W.text}</span></div></div>
   <div class="note"><span>${w.home?"⌂":"↻"}</span><span>${w.cardio}</span></div>`;
-  html+=w.home?homeBody(w,d,wk):w.ex.map(e=>e.k?kCard(e,d.entries[e.id],wk):exCard(e,d.entries[e.id],wk)).join("");html+=extraCards(d,w,wk);html+=extrasCard(d);
+  html+=S.reorder===cur?reorderList(w):w.home?homeBody(w,d,wk):w.ex.map(e=>e.k?kCard(e,d.entries[e.id],wk):exCard(e,d.entries[e.id],wk)).join("");html+=extraCards(d,w,wk);html+=extrasCard(d);
   const vol=sessVolume({entries:d.entries});
   if(S.confirm==="finish"){
     html+=`<div class="confirm"><b>Finish ${w.name.toLowerCase()}?</b><span class="muted small">${vol.n} ${w.home?"sets and holds":"sets"} logged${vol.v?` · ${Math.round(vol.v).toLocaleString()} kg total volume`:""}${cardioMin(d)?` · ${cardioMin(d)} min cardio`:""}. Empty sets won't be saved.</span><div class="row"><button class="btn primary" data-act="finish-yes">Save workout</button><button class="btn" data-act="cancel">Keep going</button></div></div>`;
@@ -2508,6 +2511,30 @@ function cardioFinish(d,entries){const out=[];const en=entries.cardio;
     const min=en.sets.reduce((a,x)=>a+(num(x.reps)||0),0);if(min>0)out.push({id:cm,min:String(min)});delete entries.cardio}
   cardioList(d).forEach(c=>{if(!out.some(x=>x.id===c.id))out.push(c)});return out}
 document.addEventListener("click",ev=>{const b=ev.target.closest('[data-act="cm-pick"]');if(!b)return;const d=ensureDraft();if(!d.entries.cardio)return;d.entries.cardio.cm=b.dataset.v;saveDraft();const y=scrollY;render();scrollTo(0,y)});
+
+/* ---------- reorder straight from Today ---------- */
+function roRow(x,i,first,last){const e=EXBY[x.id];if(!e)return "";const nm=(x.lab?x.lab+" ":"")+e.n;
+  return `<div class="serow ro"><div class="plate"><img src="${img(e.isCardio?(x.cm||"treadmill"):x.id)}" alt="" loading="lazy"></div><div style="min-width:0"><b>${esc(nm)}</b></div>
+   <div class="semv"><button class="btn sm ghost mv" data-act="ro-mv" data-i="${i}" data-d="-1" ${first?"disabled":""} aria-label="Move ${esc(nm)} up">↑</button><button class="btn sm ghost mv" data-act="ro-mv" data-i="${i}" data-d="1" ${last?"disabled":""} aria-label="Move ${esc(nm)} down">↓</button></div></div>`}
+function reorderList(w){const L=w.ex;const home=!!w.home;
+  let h=`<div class="rolist"><div class="banner"><span>Tap ↑ or ↓ to move an exercise${home?" within its stage":""}. The new order is saved for ${esc(w.tag||w.name)} and used every time. Anything you've logged stays with its exercise.</span></div>`;
+  if(home)STAGES.forEach(([sk])=>{const items=L.map((x,i)=>[x,i]).filter(([x])=>(x.sec||"circuit")===sk);if(!items.length)return;h+=`<div class="eyebrow" style="padding-top:6px">${SECS[sk].title}</div>`+items.map(([x,i],n)=>roRow(x,i,n===0,n===items.length-1)).join("")});
+  else h+=L.map((x,i)=>roRow(x,i,i===0,i===L.length-1)).join("");
+  return h+`<button class="btn primary big" data-act="ro-toggle">Done reordering</button></div>`}
+function roApply(id,list){const d=S.draft&&S.draft.workouts&&S.draft.workouts[id];const ids=l=>l.map(x=>x.id).sort().join(",");
+  if(WBY[id]){const ed=wEdited(id).ex.map(snap1);
+    if(ids(ed)===ids(list)){if(JSON.stringify(list)===JSON.stringify(seDefault(id)))delete S.settings.sedit[id];else S.settings.sedit[id]=list.map(x=>Object.assign({},x))}
+    if(d&&Array.isArray(d.exs))d.exs=list.map(x=>Object.assign({},x))}
+  else{const c=customBy(id);if(c){const pos=new Map(list.map((x,i)=>[x.id,i]));c.ex.sort((a,b)=>(pos.get(a.id)??99)-(pos.get(b.id)??99))}}
+  saveSettings();if(S.draft)saveDraft()}
+document.addEventListener("click",ev=>{const b=ev.target.closest('[data-act="ro-toggle"],[data-act="ro-mv"]');if(!b)return;
+  const id=S.draft&&S.draft.current;if(!id)return;
+  if(b.dataset.act==="ro-toggle"){S.reorder=S.reorder===id?null:id;const was=!!S.reorder;render();if(!was)toast(`New order saved for ${(wdef(id)||{}).name||"this workout"}`);
+    afterPaint(()=>{const r=document.querySelector(".rolist");if(r)r.scrollIntoView({block:"start",behavior:motionOn()?"smooth":"auto"})});return}
+  const w=wdef(id);const list=w.ex.map(snap1);const i=+b.dataset.i,dir=+b.dataset.d;const sec=x=>x.sec||"circuit";let j=i+dir;
+  while(w.home&&j>=0&&j<list.length&&sec(list[j])!==sec(list[i]))j+=dir;if(j<0||j>=list.length)return;
+  const t=list[i];list[i]=list[j];list[j]=t;roApply(id,list);const y=scrollY;render();scrollTo(0,y);
+  afterPaint(()=>{const nb=document.querySelector(`[data-act="ro-mv"][data-i="${j}"][data-d="${dir}"]:not([disabled])`)||document.querySelector(`[data-act="ro-mv"][data-i="${j}"]:not([disabled])`);if(nb)nb.focus({preventScroll:true})})});
 
 render();
 connect();
