@@ -659,7 +659,7 @@ body.kp-open .rest{display:none}
 </div>
 
 <script>
-const HOST="pwa";const IMG=null;const APP_VERSION="0.3-ai";
+const HOST="pwa";const IMG=null;const APP_VERSION="0.3.1-ai";
 const ICON={
  today:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  guide:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
@@ -829,7 +829,7 @@ function hasData(w){const d=S.draft&&S.draft.workouts&&S.draft.workouts[w];if(!d
 const chains={};
 function serial(key,fn){chains[key]=(chains[key]||Promise.resolve()).then(fn).catch(e=>{console.warn(e);setStatus("Couldn't save just now. Your entries are kept on this device.")});return chains[key]}
 let draftTimer=null;
-function saveDraft(){lsSet();if(S.mode!=="cloud")return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>{const body={kind:"draft",client:CLIENT,updatedAt:Date.now(),draft:JSON.parse(JSON.stringify(S.draft))};serial("draft",()=>S.col.doc("draft").set(body))},1200)}
+function saveDraft(){S.draftAt=Date.now();lsSet();if(S.mode!=="cloud")return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>{const body={kind:"draft",client:CLIENT,updatedAt:S.draftAt,draft:JSON.parse(JSON.stringify(S.draft))};serial("draft",()=>S.col.doc("draft").set(body))},1200)}
 function saveSettings(){lsSet();if(S.mode==="cloud")serial("settings",()=>S.col.doc("settings").set({kind:"settings",...S.settings}))}
 function saveSession(s){lsSet();if(S.mode==="cloud")return serial(s.id,()=>S.col.doc(s.id).set({kind:"session",...s}).then(()=>{s.local=false;lsSet()}));return Promise.resolve()}
 function deleteSession(id){S.sessions=S.sessions.filter(x=>x.id!==id);lsSet();if(S.mode==="cloud")serial(id,()=>S.col.doc(id).delete())}
@@ -858,7 +858,7 @@ async function connect(){await idbBoot();
       if(settings){const {kind,...rest}=settings;S.settings=normSettings(rest)}
       else if(first&&S.settings.startDate)saveSettings();
       const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
-      if(draftDoc&&draftDoc.client!==CLIENT&&!HT&&(!S.draft||!typing))S.draft=draftDoc.draft;
+      if(draftDoc&&draftDoc.client!==CLIENT&&!HT&&(!S.draft||!typing)&&(!S.draftAt||(draftDoc.updatedAt||0)>S.draftAt)){S.draft=draftDoc.draft;S.draftAt=draftDoc.updatedAt||0}
       if(!snap.metadata.fromCache){clearTimeout(t);setStatus("Synced to your account")}
       if(first){first=false;localOnly.forEach(s=>saveSession(s))}
       lsSet();if(!HT&&!document.querySelector("#overlay .sheet"))render();
