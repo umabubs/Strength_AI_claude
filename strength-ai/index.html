@@ -631,6 +631,14 @@ body.kp-open .rest{display:none}
 .planrow{flex-wrap:wrap}
 .planrow .btns{display:flex;gap:6px;flex-wrap:wrap}
 .sticky-save .btn{min-width:0;padding-inline:8px;white-space:normal;line-height:1.15}
+.cmpick{padding:0 12px}
+.cmpick .seg{width:100%}
+.cmpick .seg button{flex:1}
+.cardioex .sets th:first-child,.cardioex .sets td.n{width:40px}
+.serow{grid-template-columns:64px minmax(0,1fr)}
+.semv{grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.semv .btn{flex:none;min-width:0;width:auto}
+.semv .mv{display:inline-flex;align-items:center;justify-content:center;width:46px;min-width:46px;max-width:46px;padding:0;font-size:18px;text-align:center}
 
 </style>
 </head>
@@ -659,7 +667,7 @@ body.kp-open .rest{display:none}
 </div>
 
 <script>
-const HOST="pwa";const IMG=null;const APP_VERSION="0.3.1-ai";
+const HOST="pwa";const IMG=null;const APP_VERSION="0.4-ai";
 const ICON={
  today:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  guide:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
@@ -1091,7 +1099,7 @@ function hoDone(){const H=HT;clearInterval(H.timer);H.phase="done";$("holdov").c
 function hoClose(){if(HT)clearInterval(HT.timer);HT=null;$("holdov").hidden=true}
 function hoComplete(sec){const H=HT;const e=EXBY[H.ex];const d=ensureDraft();const en=d.entries[H.ex];const set=en.sets[H.j];const j=H.j;hoClose();
   if(sec!=null){if(e.k==="hold")set.reps=String(sec);set.done=true;if(!d.firstAt)d.firstAt=Date.now();
-    if(e.k==="hold"){const pr=prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;toast(`New record: ${e.n}, ${pr.label}`);const exid=H.ex;afterPaint(()=>burstAt($("h-"+exid)||$("ex-"+exid),40))}else delete set.pr}
+    if(e.k==="hold"){const pr=e.nopr?null:prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;toast(`New record: ${e.n}, ${pr.label}`);const exid=H.ex;afterPaint(()=>burstAt($("h-"+exid)||$("ex-"+exid),40))}else delete set.pr}
     saveDraft();homeAfter(e,j)}
   render()}
 function hoStop(){const H=HT;if(!H)return;if(H.phase==="done"){hoComplete(H.target);return}let sec=null;
@@ -1481,9 +1489,9 @@ document.addEventListener("click",async ev=>{
     if(!set.done){const ik=$(`i-${ex}-${j}-kg`),ir=$(`i-${ex}-${j}-reps`);
       if(ik&&set.kg===""&&num(ik.placeholder)!=null){set.kg=ik.placeholder;ik.value=set.kg}
       if(set.reps===""&&num(ir.placeholder)!=null){set.reps=ir.placeholder;ir.value=set.reps}
-      if(num(set.reps)==null){ir.focus();toast("Enter the reps first");return}
+      if(num(set.reps)==null){ir.focus();toast(e.u==="min"?"Enter the minutes first":e.u==="sec"?"Enter the seconds first":"Enter the reps first");return}
       set.done=true;row.classList.add("ok");if(!d.firstAt)d.firstAt=Date.now();
-      const pr=prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;row.classList.add("pr");toast(`New record: ${e.n}, ${pr.label}`)}
+      const pr=e.nopr?null:prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;row.classList.add("pr");toast(`New record: ${e.n}, ${pr.label}`)}
       startRest(e.rest);
     }else{set.done=false;delete set.pr;delete set.prLabel;row.classList.remove("ok","pr")}
     $("ex-"+ex).classList.toggle("done",en.sets.every(x=>x.done));
@@ -1491,9 +1499,9 @@ document.addEventListener("click",async ev=>{
     const fin=document.querySelector('[data-act="finish"]');if(fin){const n=sessVolume({entries:d.entries}).n;fin.disabled=!n;fin.style.opacity=n?"":".5"}}
   else if(a==="hdone"){audioInit();const d=ensureDraft();const ex=b.dataset.ex,j=+b.dataset.j;const e=EXBY[ex];const en=d.entries[ex];const set=en.sets[j];
     if(set.done){set.done=false;delete set.pr;delete set.prLabel;if(e.k==="hold")set.reps=""}
-    else{if(e.k==="reps"){const ir=$(`i-${ex}-${j}-reps`);if(set.reps===""&&num(ir.placeholder)!=null)set.reps=ir.placeholder;if(num(set.reps)==null){ir.focus();toast("Enter the reps first");return}}
+    else{if(e.k==="reps"){const ir=$(`i-${ex}-${j}-reps`);if(set.reps===""&&num(ir.placeholder)!=null)set.reps=ir.placeholder;if(num(set.reps)==null){ir.focus();toast(e.u==="min"?"Enter the minutes first":e.u==="sec"?"Enter the seconds first":"Enter the reps first");return}}
       set.done=true;if(!d.firstAt)d.firstAt=Date.now();
-      if(e.k==="reps"){const pr=prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;toast(`New record: ${e.n}, ${pr.label}`)}}
+      if(e.k==="reps"){const pr=e.nopr?null:prCheck(e,en,set);if(pr){set.pr=pr.t;set.prLabel=pr.label;toast(`New record: ${e.n}, ${pr.label}`)}}
       homeAfter(e,j)}
     saveDraft();render()}
   else if(a==="hold"){audioInit();startHold(b.dataset.ex,+b.dataset.j)}
@@ -1513,7 +1521,7 @@ document.addEventListener("click",async ev=>{
     if(!S.settings.startDate){S.settings.startDate=todayISO();saveSettings()}
     const now=Date.now();const mins=d.firstAt?Math.max(1,Math.round((now-d.firstAt)/60000)):null;
     const s={id:"s-"+now,workout:w,week:curWeek(),date:todayISO(),startedAt:d.startedAt,finishedAt:new Date(now).toISOString(),entries,prs:Object.values(best),local:S.mode!=="cloud"};
-    if(mins&&mins<300)s.mins=mins;{const cd=cardioList(d);if(cd.length)s.cardio=cd;const nt=(d.notes||"").trim();if(nt)s.notes=nt}
+    if(mins&&mins<300)s.mins=mins;{const cd=cardioFinish(d,entries);if(cd.length)s.cardio=cd;const nt=(d.notes||"").trim();if(nt)s.notes=nt}
     {const ord=weekOrder();const si=ord.indexOf(w);if(si>=0)s.slot=si;else s.oneoff=true;const wd=wdef(w);if(wd&&wd.custom)s.name=wd.name}
     S.sessions.push(s);delete S.draft.workouts[w];S.draft.week=null;S.draft.current=nextWorkout();S.confirm=null;S.round={};stopRest();
     saveDraft();saveSession(s);render();window.scrollTo(0,0);openSummary(s,S.draft.current);afterPaint(()=>{const sh=document.querySelector("#overlay .sheet");if(sh){countUp(sh);setTimeout(()=>confetti(innerWidth/2,innerHeight*.62,(s.prs||[]).length?150:90,2.4,10),180)}})}
@@ -2352,7 +2360,7 @@ function viewMachine(){const m=MBY_M[S.mach];if(!m){S.mach=null;return viewScan(
       <p class="small">${esc(e.c)}</p>${DEMOS[e.id]?`<ol class="steps sm">${DEMOS[e.id].seq.filter(s=>s[2]).map(s=>`<li><b>${esc(s[2])}.</b> ${esc(s[3])}</li>`).join("")}</ol><div class="muted small">Tempo: ${esc(DEMOS[e.id].tempo)}</div>`:""}
       <button class="btn ${on?"":"primary"} addbtn" data-act="ai-add" data-ex="${e.id}" ${on?"disabled":""}>${on?`✓ In today's workout`:`+ Add to my workout`}</button></div>`}).join("")}
      <div class="muted small">Adds to <b>${esc(cur.name)}</b>, the workout open on your Today tab.</div></div>`}
-  else if(m.cardio)h+=`<div class="group mg"><h2>2 · Use it</h2><p class="small">Logged in minutes, in the Cardio card at the bottom of today's workout.</p><button class="btn primary" data-act="ai-cardio" data-c="${m.cardio}">Add to my workout (minutes)</button></div>`;
+  else if(m.cardio)h+=`<div class="group mg"><h2>2 · Use it</h2><p class="small">Logged in minutes on the Cardio card in today's workout, where you can switch between the treadmill and the bike.</p><button class="btn primary" data-act="ai-cardio" data-c="${m.cardio}">Add to my workout (minutes)</button></div>`;
   else{if(!S.mx||S.mx.id!==m.id)S.mx={id:m.id,name:m.n,mode:isCardioName(m.n+" "+m.aka.join(" "))?"min":"wr"};const id=slugId("ux_",S.mx.name||m.n);const on=inToday(id);
     h+=`<div class="group mg"><h2>2 · Do the exercise</h2><ol class="steps">${(m.do||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
      <div class="group mg"><h2>Log it</h2>${on?`<button class="btn addbtn" disabled>✓ In today's workout</button>`:xForm(S.mx.name,S.mx.mode,"machine")}</div>`}
@@ -2370,18 +2378,20 @@ function aiAddEx(id){const d=ensureDraft();const w=wdefD(S.draft.current);const 
 const STAGES=[["warm","Warm-up"],["circuit","Circuit"],["holds","Holds"],["cool","Cool-down"]];
 function seDefault(w){return WBY[w].ex.map(snap1)}
 function seOpen(w){if(!WBY[w])return;S.se={w,ex:wdef(w).ex.map(snap1),restored:false,q:"",stage:"circuit"};go("#sedit")}
-function seRow(x,i){const e=EXBY[x.id];if(!e)return "";const tgt=e.k==="hold"||e.k==="stretch"?`${x.s>1?x.s+" × ":""}${x.t||e.t||30} s`:`${x.s||e.s} × ${esc(x.r||e.r)}`;
-  return `<div class="serow"><div class="plate"><img src="${img(x.id)}" alt="" loading="lazy"></div><div style="min-width:0"><b>${esc(e.n)}</b><span class="muted small">${tgt}</span></div><button class="btn sm ghost" data-act="se-rm" data-i="${i}" aria-label="Remove ${esc(e.n)}">Remove</button></div>`}
+function seRow(x,i,first,last){const e=EXBY[x.id];if(!e)return "";const tgt=e.isCardio?`${esc(x.r||e.r)} · ${esc(CARDIO_BY[x.cm||"treadmill"].n)} or ${esc(CARDIO_BY[(x.cm||"treadmill")==="bike"?"treadmill":"bike"].n.toLowerCase())}`:e.k==="hold"||e.k==="stretch"?`${x.s>1?x.s+" × ":""}${x.t||e.t||30} s`:`${x.s||e.s} × ${esc(x.r||e.r)}`;
+  const nm=(x.lab?x.lab+" ":"")+e.n;
+  return `<div class="serow"><div class="plate"><img src="${img(e.isCardio?(x.cm||"treadmill"):x.id)}" alt="" loading="lazy"></div><div style="min-width:0"><b>${esc(nm)}</b><span class="muted small">${tgt}</span></div>
+   <div class="semv"><button class="btn sm ghost mv" data-act="se-mv" data-i="${i}" data-d="-1" ${first?"disabled":""} aria-label="Move ${esc(nm)} up">↑</button><button class="btn sm ghost mv" data-act="se-mv" data-i="${i}" data-d="1" ${last?"disabled":""} aria-label="Move ${esc(nm)} down">↓</button><button class="btn sm ghost" data-act="se-rm" data-i="${i}" aria-label="Remove ${esc(nm)}">Remove</button></div></div>`}
 function seLib(){const E=S.se;const q=(E.q||"").trim().toLowerCase();const ids=LIBRARY.filter(id=>EXBY[id]&&!EXBY[id].legacy&&(!q||EXBY[id].n.toLowerCase().includes(q)||gNames(EXBY[id].g).toLowerCase().includes(q))).slice(0,q?40:25);
   if(!ids.length)return `<div class="empty">Nothing in your library matches. Try searching online.</div>`;
   return ids.map(id=>{const e=EXBY[id];const on=E.ex.some(x=>x.id===id);return `<div class="exrow"><div class="plate"><img src="${img(id)}" alt="" loading="lazy"></div><div style="min-width:0"><h3>${esc(e.n)}</h3><div class="mus">${esc(gNames(e.g))}</div></div><button class="btn sm addbtn" data-act="se-add" data-ex="${id}" ${on?"disabled":""}>${on?"Added":"Add"}</button></div>`}).join("")}
 function viewSEdit(){const E=S.se;if(!E||!WBY[E.w]){S.se=null;return viewToday()}const W=WBY[E.w];const home=!!W.home;
   const started=S.draft&&S.draft.workouts&&S.draft.workouts[E.w]&&hasData(E.w);
-  let h=`<section class="view"><div class="stack" style="gap:6px"><div class="eyebrow">Edit exercises</div><h1>${esc(W.tag)} · ${esc(W.name)}</h1><div class="muted">Remove exercises or add new ones. Changes apply the next time you start this session${started?". The workout you've already started keeps its exercises and entries":""}.</div></div>`;
+  let h=`<section class="view"><div class="stack" style="gap:6px"><div class="eyebrow">Edit exercises</div><h1>${esc(W.tag)} · ${esc(W.name)}</h1><div class="muted">Reorder with ↑ and ↓, remove exercises or add new ones. ${started?"You've already started this workout: a new order applies to it straight away, but added or removed exercises apply from next time.":"Changes apply the next time you start this session."}</div></div>`;
   if(E.restored)h+=`<div class="banner"><span>Default exercises restored. Tap <b>Save exercise changes</b> to keep them.</span></div>`;
   h+=`<div class="sec-h"><div><h2>In this session · ${E.ex.length}</h2></div></div>`;
-  if(home)STAGES.forEach(([sk,sn])=>{const items=E.ex.map((x,i)=>[x,i]).filter(([x])=>(x.sec||"circuit")===sk);h+=`<div class="eyebrow" style="padding-top:4px">${SECS[sk].title} · ${items.length}</div><div class="stack" style="gap:6px">${items.map(([x,i])=>seRow(x,i)).join("")||`<div class="muted small">No exercises in this stage.</div>`}</div>`});
-  else h+=`<div class="stack" style="gap:6px">${E.ex.map((x,i)=>seRow(x,i)).join("")||`<div class="muted small">No exercises yet. Add some below.</div>`}</div>`;
+  if(home)STAGES.forEach(([sk,sn])=>{const items=E.ex.map((x,i)=>[x,i]).filter(([x])=>(x.sec||"circuit")===sk);h+=`<div class="eyebrow" style="padding-top:4px">${SECS[sk].title} · ${items.length}</div><div class="stack" style="gap:6px">${items.map(([x,i],n)=>seRow(x,i,n===0,n===items.length-1)).join("")||`<div class="muted small">No exercises in this stage.</div>`}</div>`});
+  else h+=`<div class="stack" style="gap:6px">${E.ex.map((x,i)=>seRow(x,i,i===0,i===E.ex.length-1)).join("")||`<div class="muted small">No exercises yet. Add some below.</div>`}</div>`;
   h+=`<div class="sec-h"><div><h2>Add exercises</h2><span class="muted small">From your library, or search online</span></div></div>`;
   if(home)h+=`<div><b class="small">Add to stage</b>${seg("stage",E.stage,STAGES,"se-stage")}</div>`;
   h+=`<div class="bfilter"><input id="se-q" type="search" placeholder="Search your library" value="${esc(E.q)}" aria-label="Search your library" autocomplete="off"></div>
@@ -2390,12 +2400,13 @@ function viewSEdit(){const E=S.se;if(!E||!WBY[E.w]){S.se=null;return viewToday()
    <div class="sticky-save"><button class="btn" data-act="se-cancel" style="flex:1">Cancel</button><button class="btn" data-act="se-restore" style="flex:1.3">Restore defaults</button><button class="btn primary" data-act="se-save" style="flex:2" ${E.ex.length?"":"disabled"}>Save exercise changes</button></div></section>`;
   return h}
 function seAdd(id){const E=S.se;if(!E||!EXBY[id])return false;if(E.ex.some(x=>x.id===id)){toast(`${EXBY[id].n} is already in this session`);return false}
-  const o=exDefaults(id);if(WBY[E.w].home)o.sec=E.stage||"circuit";const b=EXBY[id];["k","u","side","bw"].forEach(k=>{if(b[k]!=null)o[k]=b[k]});E.ex.push(o);return true}
+  const o=exDefaults(id);if(WBY[E.w].home)o.sec=E.stage||"circuit";if(id==="cardio")o.cm="treadmill";const b=EXBY[id];["k","u","side","bw"].forEach(k=>{if(b[k]!=null)o[k]=b[k]});E.ex.push(o);return true}
 function seSave(){const E=S.se;if(!E)return;const W=WBY[E.w];
   const d=S.draft&&S.draft.workouts&&S.draft.workouts[E.w];
-  if(d&&hasData(E.w)){if(!Array.isArray(d.exs))d.exs=snapEx(E.w)}else if(d){delete S.draft.workouts[E.w]}
+  let reord=false;if(d&&hasData(E.w)){const cur=Array.isArray(d.exs)?d.exs:snapEx(E.w);const ids=l=>l.map(x=>x.id).sort().join(",");
+    if(ids(cur)===ids(E.ex)){d.exs=E.ex.map(x=>Object.assign({},x));reord=cur.map(x=>x.id).join()!==E.ex.map(x=>x.id).join()}else if(!Array.isArray(d.exs))d.exs=cur}else if(d){delete S.draft.workouts[E.w]}
   if(JSON.stringify(E.ex)===JSON.stringify(seDefault(E.w)))delete S.settings.sedit[E.w];else S.settings.sedit[E.w]=E.ex.map(x=>Object.assign({},x));
-  saveSettings();if(S.draft)saveDraft();S.se=null;go("#today");toast(`Exercise changes saved for ${W.tag}`)}
+  saveSettings();if(S.draft)saveDraft();S.se=null;go("#today");toast(reord?`New order saved and applied to today's ${W.tag}`:`Exercise changes saved for ${W.tag}`)}
 
 /* ---------- events ---------- */
 document.addEventListener("input",ev=>{const t=ev.target;
@@ -2411,7 +2422,10 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="ai-xadd"){const inp=$("ai-xname");const name=inp&&inp.value.trim();if(!name){toast("Type the exercise name first");if(inp)inp.focus();return}
     const mode=b.dataset.ctx==="machine"?((S.mx&&S.mx.mode)||"wr"):((S.scan&&S.scan.xmode)||"wr");const m=b.dataset.ctx==="machine"?MBY_M[S.mach]:null;
     const id=uexFromName(name,mode,m?{g:m.g||[],g2:m.g2||[],c:(m.do||[]).join(" ")||undefined,ty:["machine"]}:{ty:["machine"]});if(id)aiAddEx(id)}
-  else if(a==="ai-cardio"){ensureDraft();saveDraft();location.hash="#today";const c=b.dataset.c;afterPaint(()=>{const el=$("cardio");if(el){el.scrollIntoView({block:"center"});replay(el,"glow")}const i=c&&$("cd-"+c);if(i)i.focus()})}
+  else if(a==="ai-cardio"){const c=b.dataset.c;const d=ensureDraft();const w=wdef(S.draft.current);const had=w.ex.some(x=>x.id==="cardio")||(d.extra||[]).includes("cardio");
+    if(!had){d.extra=d.extra||[];d.extra.push("cardio")}ensureDraft();if(c)d.entries.cardio.cm=c;saveDraft();location.hash="#today";
+    toast(had?`Cardio is already in ${w.name}. Machine set to ${CARDIO_BY[c].n.toLowerCase()}`:`Added cardio to ${w.name}`);
+    afterPaint(()=>{const el=$("ex-cardio");if(el){el.scrollIntoView({block:"center"});replay(el,"glow")}const i=$("i-cardio-0-reps");if(i)i.focus({preventScroll:true})})}
   else if(a==="f-open"){S.find={q:b.dataset.q||"",t:b.dataset.t||"scan",sel:null};go("#find");loadFDB().then(()=>{if(route()==="find")render()}).catch(()=>{if(route()==="find")render()})}
   else if(a==="f-retry"){loadFDB().then(()=>render()).catch(()=>render());render()}
   else if(a==="f-pick"){S.find.sel=b.dataset.i;S.find.mode=null;S.enterNext=true;render();window.scrollTo(0,0)}
@@ -2424,6 +2438,10 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     if(!S.build)S.build=newBuild();if(S.build.ex.some(x=>x.id===id)){toast(`${rec.n} is already selected`);return}
     S.build.ex.push(exDefaults(id));S.find.sel=null;go("#build");toast(`${rec.n} selected. Save the programme to keep it.`)}
   else if(a==="se-open"){seOpen(b.dataset.w)}
+  else if(a==="se-mv"){const E=S.se;const i=+b.dataset.i,dir=+b.dataset.d;const home=WBY[E.w].home;const sec=x=>x.sec||"circuit";let j=i+dir;
+    while(home&&j>=0&&j<E.ex.length&&sec(E.ex[j])!==sec(E.ex[i]))j+=dir;
+    if(j<0||j>=E.ex.length)return;const t=E.ex[i];E.ex[i]=E.ex[j];E.ex[j]=t;const y=scrollY;render();scrollTo(0,y);
+    afterPaint(()=>{const btn=document.querySelector(`[data-act="se-mv"][data-i="${j}"][data-d="${dir}"]`)||document.querySelector(`[data-act="se-mv"][data-i="${j}"]`);if(btn&&!btn.disabled)btn.focus({preventScroll:true})})}
   else if(a==="se-rm"){S.se.ex.splice(+b.dataset.i,1);const y=scrollY;render();scrollTo(0,y)}
   else if(a==="se-add"){if(seAdd(b.dataset.ex)){const y=scrollY;render();scrollTo(0,y);toast(`${EXBY[b.dataset.ex].n} added`)}}
   else if(a==="se-stage"){S.se.stage=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)))}
@@ -2462,6 +2480,34 @@ function homeBody(w,d,wk){let h="";
     h+=`</div>${exs.length?`<div class="hrows">${exs.map(e=>homeRow(e,d.entries[e.id],view,wk)).join("")}</div>`:""}${more.map(e=>exCard(e,d.entries[e.id],wk)).join("")}`}
   return h}
 document.addEventListener("click",ev=>{const b=ev.target.closest('[data-act="exinfo"]');if(b)openExSheet(b.dataset.ex)});
+
+/* ---------- cardio as an exercise card: pick treadmill or bike, log minutes, tick done ---------- */
+const CARDIO_EX={id:"cardio",n:"Cardio",s:1,r:"20–30 min",rest:0,u:"min",nopr:1,isCardio:1,g:["quads","glutes"],g2:["calves","hamstrings"],ty:["machine"],m:"Heart and lungs; legs",c:"Easy to moderate pace: you should be able to talk in short sentences. Switch machines above if you prefer."};
+EXBY.cardio=CARDIO_EX;if(!LIBRARY.includes("cardio"))LIBRARY.push("cardio");IMGKEY.cardio="treadmill";
+if(!WBY.A.ex.some(x=>x.id==="cardio"))WBY.A.ex.unshift(Object.assign({},CARDIO_EX,{r:"5–10 min",cm:"bike",lab:"Warm-up",c:"Easy cycling to warm up. Keep it short so your legs are fresh for squats."}));
+if(!WBY.B.ex.some(x=>x.id==="cardio"))WBY.B.ex.push(Object.assign({},CARDIO_EX,{cm:"treadmill"}));
+if(!WBY.C.ex.some(x=>x.id==="cardio"))WBY.C.ex.push(Object.assign({},CARDIO_EX,{cm:"bike",note:"Bike at resistance 7"}));
+function cardioCard(e,en){const d=S.draft&&S.draft.workouts&&S.draft.workouts[S.draft.current];
+  if(d&&d.cardio&&en.sets[0]&&en.sets[0].reps===""&&!en.sets[0].done){const k=Object.keys(d.cardio).find(k=>CARDIO_BY[k]&&num(d.cardio[k])>0);if(k){en.sets[0].reps=String(num(d.cardio[k]));en.cm=k;delete d.cardio}}
+  const cm=CARDIO_BY[en.cm]?en.cm:CARDIO_BY[e.cm]?e.cm:"treadmill";const M=CARDIO_BY[cm];const l=lastCardio(cm);
+  const allDone=en.sets.length&&en.sets.every(x=>x.done);const title=(e.lab?e.lab+" cardio":"Cardio");
+  return `<article class="ex cardioex ${allDone?"done":""}" id="ex-cardio">
+   <div class="ex-head"><button class="plate" data-act="zoom" data-ex="${cm}" aria-label="Enlarge ${esc(M.n)} illustration"><img src="${img(cm)}" alt="${esc(M.n)}"></button>
+    <div class="ex-meta"><h3>${esc(title)}</h3><div class="tgt">${esc(e.r)} · ${esc(M.n)}</div><div class="mus">${esc(e.note||e.m)}</div><div class="last">${l?`Last time (${esc(M.n.toLowerCase())}): ${esc(l.min)} min`:`No previous ${esc(M.n.toLowerCase())} log yet`}</div></div></div>
+   <div class="cmpick">${seg("Cardio machine",cm,CARDIO.map(c=>[c.id,c.n]),"cm-pick")}</div>
+   <div class="sets"><table><thead><tr><th>${en.sets.length>1?"Part":""}</th><th>minutes</th><th></th></tr></thead><tbody>
+   ${en.sets.map((x,j)=>`<tr class="${x.done?"ok":""}" id="r-cardio-${j}"><td class="n">${en.sets.length>1?j+1:""}</td>
+     <td><input id="i-cardio-${j}-reps" inputmode="${IM("numeric")}" placeholder="${l?esc(l.min):"min"}" value="${esc(x.reps)}" data-ex="cardio" data-j="${j}" data-f="reps" aria-label="${esc(M.n)} minutes"></td>
+     <td class="ck"><button class="tick" data-act="done" data-ex="cardio" data-j="${j}" aria-label="Mark cardio done">${ICON.check}</button></td></tr>`).join("")}
+   </tbody></table><div class="cue">${esc(e.c)}</div></div></article>`}
+const exCard0=exCard;exCard=function(e,en,wk){return e.isCardio||e.id==="cardio"?cardioCard(Object.assign({},EXBY.cardio,e),en):exCard0(e,en,wk)};
+function extrasCard(d){return `<article class="ex cardio" id="notes"><div class="cx-notes"><label for="s-notes"><b>Session notes</b><span class="muted small">How it felt, machine settings, anything to remember. Saved with the workout.</span></label><textarea id="s-notes" data-notes="1" rows="3" placeholder="e.g. Seat on 4. Left knee felt good. Try 62.5 kg next time.">${esc(d.notes||"")}</textarea></div></article>`}
+/* on finish, cardio minutes are saved as before (machine + minutes), so history, totals and CSV keep working */
+function cardioFinish(d,entries){const out=[];const en=entries.cardio;
+  if(en){const src=d.entries.cardio||{};const cm=CARDIO_BY[src.cm]?src.cm:((wdef(S.draft.current).ex.find(x=>x.id==="cardio")||{}).cm||"treadmill");
+    const min=en.sets.reduce((a,x)=>a+(num(x.reps)||0),0);if(min>0)out.push({id:cm,min:String(min)});delete entries.cardio}
+  cardioList(d).forEach(c=>{if(!out.some(x=>x.id===c.id))out.push(c)});return out}
+document.addEventListener("click",ev=>{const b=ev.target.closest('[data-act="cm-pick"]');if(!b)return;const d=ensureDraft();if(!d.entries.cardio)return;d.entries.cardio.cm=b.dataset.v;saveDraft();const y=scrollY;render();scrollTo(0,y)});
 
 render();
 connect();
