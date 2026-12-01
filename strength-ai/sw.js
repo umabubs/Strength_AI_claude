@@ -1,6 +1,6 @@
 // My Strength AI service worker: keeps the app working offline.
 // It only touches its own caches (names starting "strength-ai-"), so it never clears Strength Log's.
-const VERSION="strength-ai-v0-2";
+const VERSION="strength-ai-v0-3";
 const PRECACHE=[
  "./",
  "index.html",
@@ -8,9 +8,12 @@ const PRECACHE=[
  "icons/icon-192.png",
  "icons/icon-512.png",
  "icons/apple-touch-icon.png",
+ "fdb.json",
  "img/ab_roller.webp",
  "img/ankle.webp",
+ "img/back_extension.webp",
  "img/back_squat.webp",
+ "img/battle_ropes.webp",
  "img/bear.webp",
  "img/bench_press.webp",
  "img/biceps_curl.webp",
@@ -22,6 +25,8 @@ const PRECACHE=[
  "img/chestdoor.webp",
  "img/child.webp",
  "img/db_overhead_press.webp",
+ "img/deadlift.webp",
+ "img/ez_skull_crusher.webp",
  "img/face_pull.webp",
  "img/gbhold.webp",
  "img/hamstr.webp",
@@ -65,7 +70,7 @@ self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener("fetch",e=>{
   const req=e.request;if(req.method!=="GET")return;
   const url=new URL(req.url);
-  if(url.origin!==location.origin&&!url.hostname.endsWith("gstatic.com")&&!url.hostname.endsWith("googleapis.com"))return; // recognition requests go straight to the network
+  if(url.origin!==location.origin&&!url.hostname.endsWith("gstatic.com")&&!url.hostname.endsWith("googleapis.com")&&url.hostname!=="raw.githubusercontent.com")return; // recognition requests go straight to the network
   if(req.mode==="navigate"){e.respondWith(fetch(req).then(r=>{const c=r.clone();caches.open(VERSION).then(x=>x.put("index.html",c));return r}).catch(()=>caches.open(VERSION).then(x=>x.match("index.html"))));return}
-  e.respondWith(caches.open(VERSION).then(x=>x.match(req)).then(hit=>hit||fetch(req).then(r=>{if(r.ok){const c=r.clone();caches.open(VERSION).then(x=>x.put(req,c))}return r})));
+  e.respondWith(caches.open(VERSION).then(x=>x.match(req)).then(hit=>hit||fetch(req).then(r=>{if(r.ok||r.type==="opaque"){const c=r.clone();caches.open(VERSION).then(x=>x.put(req,c))}return r})));
 });
