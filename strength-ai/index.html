@@ -693,6 +693,42 @@ body.kp-open .rest{display:none}
 .gchips{display:flex;flex-wrap:wrap;gap:6px}
 .gchip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;font:600 14px/1 var(--body);color:var(--fg)}
 .gtag{font:600 11px/1 var(--body);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 6px;vertical-align:2px;white-space:nowrap}
+.upc .u .un{font-size:10.5px;line-height:1.15;font-weight:600;text-transform:uppercase;letter-spacing:.02em;text-align:center;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.trgo{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:12px;padding-bottom:12px}
+.trgo small{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none;opacity:.9;font-family:var(--body)}
+.trhead{display:flex;align-items:center;justify-content:space-between}
+.safe{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.4}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+details.fold>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none;margin-top:-4px}
+details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.fold>*:not(summary){margin:0 12px 12px}
+.status.rest{position:static;left:auto;right:auto;bottom:auto;z-index:auto;padding:12px;pointer-events:auto}
+.hrow.hcard{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+.hcard .hpic{display:block;width:100%;border:0;padding:6px;background:var(--plate);border-radius:12px;cursor:zoom-in}
+.hcard .hpic img{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;margin:0 auto}
+.hcard .hc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hcard h3{margin:0}
+.hcard .hact{flex:none;display:flex;align-items:center;gap:6px}
+.hcard .mus{font-size:14px;color:var(--muted)}
+.hcard .mus b{color:var(--fg);font-weight:600}
+.hsteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.4}
+.htip{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:8px 10px;line-height:1.4}
+.hc-foot{display:flex;justify-content:flex-end}
+.holdov.over .ring .rfg{stroke:var(--good)}
+.holdov.over .ho-phase{color:var(--good)}
+.holdov.over .ho-num{color:var(--good)}
+.holdov.over #ho-stop{background:var(--good);color:#fff;border-color:var(--good);font-weight:700}
+.holdov.over .hold-in .ctl{grid-template-columns:1fr}
+.holdov.over #ho-stop{padding:16px}
+.holdov.over .ho-sub{max-width:170px;text-align:center;line-height:1.3}
+.pushb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--good-soft);color:var(--good);font-size:12px;font-weight:700;letter-spacing:.02em;vertical-align:1px}
+.hrow .hsub{font-size:13px;color:var(--muted);line-height:1.35}
+.hrow .cpl{color:var(--good);font-weight:700}
+.hrow.complete{border-color:var(--good);background:var(--good-soft)}
+.hsofar{font-size:13px;color:var(--good);font-weight:600}
 
 </style>
 </head>
@@ -721,7 +757,7 @@ body.kp-open .rest{display:none}
 </div>
 
 <script>
-const HOST="pwa";const IMG=null;const APP_VERSION="0.6-ai";
+const HOST="pwa";const IMG=null;const APP_VERSION="0.7-ai";
 const ICON={
  today:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  guide:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
@@ -940,14 +976,14 @@ async function awake(on){wantAwake=on;try{if(on){if(!wl&&navigator.wakeLock&&doc
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wantAwake)awake(true)});
 
 /* ---------- views ---------- */
-function route(){let h=(location.hash||"#today").slice(1);if(h==="history")h="calendar";return ["today","scan","machine","find","sedit","setup","guide","groups","progress","calendar","settings","plan","build"].includes(h)?h:"today"}
-function renderTabs(){let r=route();if(r==="plan"||r==="build")r="today";if(r==="machine")r="scan";if(r==="find"||r==="setup")r=r==="find"?"guide":"today";if(r==="sedit")r="today";if(r==="groups")r="guide";document.getElementById("tabs").innerHTML=[["today","Home"],["scan","Scan"],["guide","Guide"],["progress","Progress"],["calendar","Calendar"],["settings","Settings"]].map(([k,l])=>`<a href="#${k}" ${r===k?'aria-current="page"':""}>${ICON[k]}${l}</a>`).join("")}
+function route(){let h=(location.hash||"#today").slice(1);if(h==="history")h="calendar";return ["today","train","scan","machine","find","sedit","setup","guide","groups","progress","calendar","settings","plan","build"].includes(h)?h:"today"}
+function renderTabs(){let r=route();if(r==="plan"||r==="build")r="today";if(r==="machine")r="scan";if(r==="find"||r==="setup")r=r==="find"?"guide":"today";if(r==="sedit"||r==="train")r="today";if(r==="groups")r="guide";document.getElementById("tabs").innerHTML=[["today","Home"],["scan","Scan"],["guide","Guide"],["progress","Progress"],["calendar","Calendar"],["settings","Settings"]].map(([k,l])=>`<a href="#${k}" ${r===k?'aria-current="page"':""}>${ICON[k]}${l}</a>`).join("")}
 function render(){regUex();const r=route();const ent=!!S.enterNext||r!==S.lastRoute||(r==="groups"&&S.gsel!==S.lastG);S.enterNext=false;S.lastRoute=r;S.lastG=S.gsel;renderTabs();$("tabs").classList.toggle("enter",ent&&motionOn());const m=document.getElementById("main");
   const keep=document.activeElement&&document.activeElement.id;
-  m.innerHTML=r==="scan"?viewScan():r==="machine"?viewMachine():r==="find"?viewFind():r==="sedit"?viewSEdit():r==="setup"?viewSetup():r==="today"?viewToday():r==="guide"?viewGuide():r==="groups"?viewGroups():r==="progress"?viewProgress():r==="calendar"?viewCalendar():r==="plan"?viewPlan():r==="build"?viewBuild():viewSettings();
+  m.innerHTML=r==="scan"?viewScan():r==="machine"?viewMachine():r==="find"?viewFind():r==="sedit"?viewSEdit():r==="setup"?viewSetup():r==="today"?viewHome():r==="train"?viewToday():r==="guide"?viewGuide():r==="groups"?viewGroups():r==="progress"?viewProgress():r==="calendar"?viewCalendar():r==="plan"?viewPlan():r==="build"?viewBuild():viewSettings();
   if(keep){const el=document.getElementById(keep);if(el&&el.tagName==="INPUT")el.focus()}
   if(r==="guide")gApply();if(ent)enterAnim(m);
-  awake(!!HT||(r==="today"&&S.draft&&(S.draft.current==="D"||((wdef(S.draft.current)||{ex:[]}).ex.some(e=>e.k==="hold"||e.k==="stretch")))));
+  awake(!!HT||(r==="train"&&S.draft&&(S.draft.current==="D"||((wdef(S.draft.current)||{ex:[]}).ex.some(e=>e.k==="hold"||e.k==="stretch")))));
 }
 function backupAge(){const lb=prefGet("lastBackup");return lb?daysBetween(lb,todayISO()):null}
 
@@ -1570,7 +1606,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="finish"){S.confirm="finish";render();setTimeout(()=>{const c=document.querySelector(".confirm");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},30)}
   else if(a==="cancel"){S.confirm=null;render()}
   else if(a==="finish-yes"){const w=S.draft.current;const d=S.draft.workouts[w];const entries={};const prs=[];
-    for(const k in d.entries){const e=EXBY[k];if(!e||!isLogged(e))continue;const sets=d.entries[k].sets.filter(x=>num(x.reps)!=null).map(x=>{const o={kg:x.kg,reps:x.reps};if(x.pr){o.pr=x.pr;prs.push({ex:k,t:x.pr,label:x.prLabel||""})}return o});if(sets.length){entries[k]={sets};if(bwOn(e,d.entries[k])){entries[k].bw=true;sets.forEach(x=>{x.kg=""})}if(e.uex){entries[k].n=e.n;if(e.u)entries[k].u=e.u}}}
+    for(const k in d.entries){const e=EXBY[k];if(!e||!(isLogged(e)||(e.k==="stretch"&&d.entries[k].sets.some(x=>x.done&&num(x.reps)>0))))continue;const sets=d.entries[k].sets.filter(x=>num(x.reps)!=null).map(x=>{const o={kg:x.kg,reps:x.reps};if(x.pr){o.pr=x.pr;prs.push({ex:k,t:x.pr,label:x.prLabel||""})}return o});if(sets.length){entries[k]={sets};if(bwOn(e,d.entries[k])){entries[k].bw=true;sets.forEach(x=>{x.kg=""})}if(e.uex){entries[k].n=e.n;if(e.u)entries[k].u=e.u}}}
     const best={};prs.forEach(p=>{best[p.ex]=p});
     if(!S.settings.startDate){S.settings.startDate=todayISO();saveSettings()}
     const now=Date.now();const mins=d.firstAt?Math.max(1,Math.round((now-d.firstAt)/60000)):null;
@@ -2409,8 +2445,8 @@ function viewScan(){const sc=S.scan;const mode=aiMode();
     else if(sc.status==="error")h+=`<div class="match"><h2>Couldn't identify it</h2><p class="small">${esc(aiErrText(sc.err))}</p>${aiMode()!=="manual"?`<button class="btn" data-act="ai-identify">Try again</button>`:""}</div>`;
     h+=`<div class="row" style="justify-content:center">${pick}<label class="btn" for="ai-cam">${sc.status==="preview"?"Retake":sc.status==="done"&&sc.res&&sc.res.conf!=="high"?"Take a second photo":"Scan another"}</label><label class="btn" for="ai-lib">Choose another photo</label>${S.browse?"":`<button class="btn" data-act="ai-browse">Choose from the list</button>`}</div></div>`}
   if(S.browse){const inPlan=MACHINES.filter(m=>m.ex.length||m.cardio).map(m=>m.id),other=MACHINES.filter(m=>!m.ex.length&&!m.cardio).map(m=>m.id);
-    h+=`<div class="sec-h" id="ai-list"><div><h2>Machines in your plan</h2><span class="muted small">Tap one to learn it and add it to your workout</span></div></div>${mList(inPlan)}
-     <div class="sec-h"><div><h2>Other common machines</h2><span class="muted small">Setup and technique guides you can also log</span></div></div>${mList(other)}`}
+    h+=`<details class="fold" id="ai-list"><summary><span><b>Machines in your plan</b><span class="muted small">${inPlan.length} machines · tap one to learn it and add it to your workout</span></span></summary>${mList(inPlan)}</details>
+     <details class="fold"><summary><span><b>Other common machines</b><span class="muted small">${other.length} machines · setup and technique guides you can also log</span></span></summary>${mList(other)}</details>`}
   const rec=aiRecent();if(rec.length&&!S.browse)h+=`<div class="sec-h"><div><h2>Recently scanned</h2></div></div>${mList(rec.map(x=>x.id))}`;
   return h+`<div class="note small"><span>ⓘ</span><span>Experimental. Suggestions can be wrong, so always check the name matches the machine in front of you. Setup and technique guidance is written and reviewed in advance, never made up by the AI.</span></div></section>`}
 function inToday(id){const d=S.draft&&S.draft.workouts&&S.draft.workouts[S.draft.current];const w=S.draft&&wdefD(S.draft.current);return !!(w&&(w.ex.some(e=>e.id===id)||(d&&(d.extra||[]).includes(id))))}
@@ -2437,7 +2473,7 @@ function viewMachine(){const m=MBY_M[S.mach];if(!m){S.mach=null;return viewScan(
 function aiAddEx(id){const d=ensureDraft();const w=wdefD(S.draft.current);const e=EXBY[id];if(!e)return;
   if(w.ex.some(x=>x.id===id)){toast(`${e.n} is already in ${w.name}`);return}
   d.extra=d.extra||[];const had=d.extra.includes(id);if(!had)d.extra.push(id);ensureDraft();if(d.entries[id]&&e.uex){d.entries[id].n=e.n;if(e.u)d.entries[id].u=e.u}saveDraft();render();
-  toast(had?`${e.n} is already in ${w.name}`:`Added ${e.n} to ${w.name}`,{label:"Open Home",fn:()=>{location.hash="#today";afterPaint(()=>{const c=$("ex-"+id);if(c){c.scrollIntoView({block:"center"});replay(c,"glow")}})}})}
+  toast(had?`${e.n} is already in ${w.name}`:`Added ${e.n} to ${w.name}`,{label:"Open workout",fn:()=>{location.hash="#train";afterPaint(()=>{const c=$("ex-"+id);if(c){c.scrollIntoView({block:"center"});replay(c,"glow")}})}})}
 
 /* ---------- editable preprogrammed sessions ---------- */
 const STAGES=[["warm","Warm-up"],["circuit","Circuit"],["holds","Holds"],["cool","Cool-down"]];
@@ -2471,7 +2507,7 @@ function seSave(){const E=S.se;if(!E)return;const W=WBY[E.w];
   let reord=false;if(d&&hasData(E.w)){const cur=Array.isArray(d.exs)?d.exs:snapEx(E.w);const ids=l=>l.map(x=>x.id).sort().join(",");
     if(ids(cur)===ids(E.ex)){d.exs=E.ex.map(x=>Object.assign({},x));reord=cur.map(x=>x.id).join()!==E.ex.map(x=>x.id).join()}else if(!Array.isArray(d.exs))d.exs=cur}else if(d){delete S.draft.workouts[E.w]}
   if(JSON.stringify(E.ex)===JSON.stringify(seDefault(E.w)))delete S.settings.sedit[E.w];else S.settings.sedit[E.w]=E.ex.map(x=>Object.assign({},x));
-  saveSettings();if(S.draft)saveDraft();S.se=null;go("#today");toast(reord?`New order saved and applied to today's ${W.tag}`:`Exercise changes saved for ${W.tag}`)}
+  saveSettings();if(S.draft)saveDraft();S.se=null;go("#train");toast(reord?`New order saved and applied to today's ${W.tag}`:`Exercise changes saved for ${W.tag}`)}
 
 /* ---------- events ---------- */
 document.addEventListener("input",ev=>{const t=ev.target;
@@ -2488,7 +2524,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
     const mode=b.dataset.ctx==="machine"?((S.mx&&S.mx.mode)||"wr"):((S.scan&&S.scan.xmode)||"wr");const m=b.dataset.ctx==="machine"?MBY_M[S.mach]:null;
     const id=uexFromName(name,mode,m?{g:m.g||[],g2:m.g2||[],c:(m.do||[]).join(" ")||undefined,ty:["machine"]}:{ty:["machine"]});if(id)aiAddEx(id)}
   else if(a==="ai-cardio"){const c=b.dataset.c;const d=ensureDraft();const w=wdef(S.draft.current);const had=w.ex.some(x=>x.id==="cardio")||(d.extra||[]).includes("cardio");
-    if(!had){d.extra=d.extra||[];d.extra.push("cardio")}ensureDraft();if(c)d.entries.cardio.cm=c;saveDraft();location.hash="#today";
+    if(!had){d.extra=d.extra||[];d.extra.push("cardio")}ensureDraft();if(c)d.entries.cardio.cm=c;saveDraft();location.hash="#train";
     toast(had?`Cardio is already in ${w.name}. Machine set to ${CARDIO_BY[c].n.toLowerCase()}`:`Added cardio to ${w.name}`);
     afterPaint(()=>{const el=$("ex-cardio");if(el){el.scrollIntoView({block:"center"});replay(el,"glow")}const i=$("i-cardio-0-reps");if(i)i.focus({preventScroll:true})})}
   else if(a==="f-open"){S.find={q:b.dataset.q||"",t:b.dataset.t||"scan",sel:null};go("#find");loadFDB().then(()=>{if(route()==="find")render()}).catch(()=>{if(route()==="find")render()})}
@@ -2511,7 +2547,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="se-add"){if(seAdd(b.dataset.ex)){const y=scrollY;render();scrollTo(0,y);toast(`${EXBY[b.dataset.ex].n} added`)}}
   else if(a==="se-stage"){S.se.stage=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)))}
   else if(a==="se-restore"){S.se.ex=seDefault(S.se.w);S.se.restored=true;render();window.scrollTo(0,0)}
-  else if(a==="se-cancel"){S.se=null;go("#today")}
+  else if(a==="se-cancel"){S.se=null;go("#train")}
   else if(a==="se-save"){seSave()}
 });
 
@@ -2774,11 +2810,11 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
 const HELLO=["are you ready to get busy today?","let's make today count.","ready when you are.","one session at a time.","good to see you back.","time to show up for yourself.","small steps add up. Let's go.","let's get stronger today.","your future self says thanks.","let's have a good one."];
 const HELLO_I=Math.floor(Math.random()*HELLO.length);
 const viewToday0=viewToday;
-viewToday=function(){let h=viewToday0();const p=S.settings.profile;let top="";
+function helloTop(){const p=S.settings.profile;let top="";
   if(p&&p.name)top+=`<div class="hello"><img src="${LOGO_SM}" alt="" class="hlogo"><div><b>Hello ${esc(p.name)},</b><span>${esc(HELLO[HELLO_I])}</span><button class="swlink" data-act="su-open">Your details</button></div></div>`;
   else if(!S.sessions.length&&prefGet("suskip")!=="1")top+=`<div class="sucard"><img src="${LOGO_LG}" alt="" class="sclogo"><div><h2>Welcome to My Strength</h2><p class="small">Answer a few questions and get a programme built around your goals, your time and your equipment.</p><div class="row"><button class="btn primary" data-act="su-open">Set up my plan</button><button class="btn ghost" data-act="su-dismiss">Not now</button></div></div></div>`;
   else top+=`<div class="hello"><img src="${LOGO_SM}" alt="" class="hlogo"><div><b>Hello,</b><span>${esc(HELLO[HELLO_I])}</span><button class="swlink" data-act="su-open">Add your details for a personal plan</button></div></div>`;
-  return h.replace('<section class="view">','<section class="view">'+top)};
+  return top}
 
 /* ---- swap or remove an exercise during a session (today only) ---- */
 const SWB=(id,n)=>`<button class="swbtn" data-act="sw-open" data-ex="${id}" aria-label="Swap or remove ${esc(n)}">⋯</button>`;
@@ -2810,7 +2846,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");i
   else if(a==="sw-rm"){const n=(EXBY[b.dataset.ex]||{n:"Exercise"}).n;if(sessReplace(b.dataset.ex,null)){closeOverlay();render();toast(`Removed ${n} from today's workout`)}}
   else if(a==="sw-find"){closeOverlay();S.find={q:"",t:"swap",sel:null,from:b.dataset.ex};go("#find")}
   else if(a==="g-swap"){const F=S.find;let id=b.dataset.ex;if(!id&&b.dataset.i){const rec=FDB&&FDB.find(x=>x.i===b.dataset.i);if(!rec)return;id=uexFromFdb(rec,F.mode)}
-    const from=(EXBY[F.from]||{n:"exercise"}).n;if(sessReplace(F.from,id)){S.find=null;go("#today");toast(`Swapped ${from} for ${EXBY[id].n} today`)}}
+    const from=(EXBY[F.from]||{n:"exercise"}).n;if(sessReplace(F.from,id)){S.find=null;go("#train");toast(`Swapped ${from} for ${EXBY[id].n} today`)}}
 });
 
 /* ---- Guide: one place to look up any exercise ---- */
@@ -2838,7 +2874,7 @@ function fResHTML(){const F=S.find;if(FDBERR&&!FDB)return `<div class="empty">Co
   if(F.cat){if(!FDB)return `<div class="muted small">Loading…</div>`;const L=catList(F.cat);return `<div class="row" style="justify-content:space-between"><h2>${esc(catName(F.cat))} · ${L.length}</h2><button class="btn sm ghost" data-act="g-cat" data-c="">Clear</button></div>`+L.map(o=>nameRow(o.k,o.n,o.b?"In your plans":"")).join("")}
   let h="";
   if(F.t==="guide"){const ids=[];weekOrder().forEach(w=>{const W=wdef(w);if(W)W.ex.forEach(e=>{if(!e.isCardio&&!ids.includes(e.id))ids.push(e.id)})});
-    if(ids.length)h+=`<div class="sec-h"><div><h2>In your plan</h2><span class="muted small">${ids.length} exercises across your sessions</span></div></div><div class="gplan">${ids.map(id=>`<button class="gpl" data-act="g-pick" data-k="b:${id}"><span class="plate"><img src="${img(id)}" alt="" loading="lazy"></span><span>${esc((EXBY[id]||{n:id}).n)}</span></button>`).join("")}</div>`}
+    if(ids.length)h+=`<details class="fold"${prefGet("fold-gplan")==="1"?" open":""} data-fold="gplan"><summary><span><b>In your plan</b><span class="muted small">${ids.length} exercises across your sessions</span></span></summary><div class="gplan">${ids.map(id=>`<button class="gpl" data-act="g-pick" data-k="b:${id}"><span class="plate"><img src="${img(id)}" alt="" loading="lazy"></span><span>${esc((EXBY[id]||{n:id}).n)}</span></button>`).join("")}</div></details>`}
   const rec=gRecent().map(k=>[k,kName(k)]).filter(x=>x[1]);if(rec.length)h+=`<div class="sec-h"><div><h2>Recently viewed</h2></div></div>`+rec.map(([k,n])=>nameRow(k,n)).join("");
   h+=`<div class="sec-h"><div><h2>Browse by muscle group</h2></div></div><div class="gchips">${MUSCLES.map(m=>`<button class="gchip" data-act="g-cat" data-c="m:${m.id}">${esc(m.n)}</button>`).join("")}</div>
    <div class="sec-h"><div><h2>Browse by equipment</h2></div></div><div class="gchips">${EQCATS.map(([v,l])=>`<button class="gchip" data-act="g-cat" data-c="e:${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
@@ -2847,8 +2883,8 @@ function viewFind(){const F=S.find||(S.find={q:"",t:"guide",sel:null});
   if(F.bsel&&EXBY[F.bsel])return viewBGuide(F,EXBY[F.bsel]);
   if(F.sel&&FDB){const rec=FDB.find(x=>x.i===F.sel);if(rec)return viewFindGuide(F,rec);F.sel=null}
   if(!FDB&&!FDBERR)loadFDB().then(()=>{if(/find|guide/.test(route()))render()}).catch(()=>{if(/find|guide/.test(route()))render()});
-  const back={build:"#build",sedit:"#sedit",swap:"#today",scan:"#scan"}[F.t];const total=876+bIndex().length;
-  const head=F.t==="guide"?`<div class="stack" style="gap:6px"><div class="eyebrow">Exercise guide</div><h1>Guide</h1><div class="muted">Look up any of ${total}+ exercises: how to do it and the muscles it works.</div><div class="row"><a class="btn sm" href="#scan" style="text-decoration:none">${ICON_CAM} Scan a machine</a></div></div>`
+  const back={build:"#build",sedit:"#sedit",swap:"#train",scan:"#scan"}[F.t];const total=876+bIndex().length;
+  const head=F.t==="guide"?`<div class="stack" style="gap:6px"><div class="eyebrow">Exercise guide</div><h1>Guide</h1><div class="muted">Look up any of ${total}+ exercises: how to do it and the muscles it works.</div></div>`
    :`<a class="btn ghost sm backbtn" href="${back}" style="text-decoration:none">‹ Back</a><div class="stack" style="gap:6px"><div class="eyebrow">${F.t==="swap"?"Swap for today":"Exercise guide"}</div><h1>Search all exercises</h1><div class="muted">${F.t==="swap"?`Pick an exercise to do instead of ${esc((EXBY[F.from]||{n:"this one"}).n)}.`:"Type an exercise name. Spelling doesn't have to be perfect."}</div></div>`;
   return `<section class="view">${head}
    <div class="gsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="f-q" type="search" placeholder="e.g. skull crusher, battle ropes, deadlift" value="${esc(F.q)}" aria-label="Search exercises" autocomplete="off" enterkeyhint="search"></div>
@@ -2895,6 +2931,116 @@ viewSettings=function(){const p=S.settings.profile;const g=`<div class="group"><
   return viewSettings0().replace('<div class="group"><h2>Your data</h2>',g+'<div class="group"><h2>Your data</h2>')};
 
 const planSummary0=planSummary;planSummary=function(){const o=weekOrder();if(o.some(id=>{const c=customBy(id);return c&&c.gen}))return "Your plan: "+o.map(id=>(wdef(id)||{name:id}).name).join(" → ");return planSummary0()};
+
+/* ---- v0.7: Home = your details + next workout; Train = the workout itself ---- */
+const statusCard0=statusCard;
+statusCard=function(nx){if(S.noStatus)return "";const up=upcoming(4);let k=0;
+  return statusCard0(nx).replace(/(<div class="u[^"]*"><i[^>]*><\/i><b>[^<]*<\/b>)/g,m=>{const u=up[k++];const w=u&&wdef(u.id);return m+(w?`<small class="un">${esc(w.name)}</small>`:"")})};
+function backupBanner(){if(HOST!=="pwa")return "";const ba=backupAge();if(S.sessions.length>=3&&(ba==null||ba>=14))return `<div class="banner"><span>${ba==null?"You haven't saved a backup yet.":`Last backup was ${ba} days ago.`} Your log lives only on this phone.</span><a class="btn" href="#settings" style="text-decoration:none">Back up</a></div>`;return ""}
+function viewHome(){ensureDraft();const nx=nextWorkout();const cur=S.draft.current;const w=wdef(cur);
+  const started=trStarted();
+  let h=`<section class="view">`+helloTop()+backupBanner()+statusCard(nx);
+  h+=`<button class="btn primary big trgo" data-act="tr-open"><span>${started?"Continue training":"Begin training"}</span><small>${esc(wletter(cur))} · ${esc(w.name)} · ${w.ex.length} exercises</small></button>`;
+  return h+`</section>`}
+viewToday=function(){S.noStatus=true;let h;try{h=viewToday0()}finally{S.noStatus=false}
+  h=h.replace(/<div class="banner"><span>[^<]*Your log lives only on this phone\.<\/span><a[^>]*>Back up<\/a><\/div>/,"");
+  return h.replace('<section class="view">','<section class="view"><div class="trhead"><a class="btn ghost sm backbtn" href="#today" style="text-decoration:none">‹ Home</a><span class="eyebrow">Train</span></div>')};
+function trKey(){return S.draft.current+"|"+todayISO()}
+function trStarted(){const d=S.draft&&S.draft.workouts&&S.draft.workouts[S.draft.current];return !!(d&&(Object.values(d.entries||{}).some(en=>(en.sets||[]).some(x=>x.done))||cardioMin(d)>0))}
+const SAFETY=`<div class="stack" style="gap:12px"><div><div class="eyebrow">Before you start</div><h2>Train safely</h2></div>
+ <ul class="safe"><li><b>Have water with you</b> and sip it between sets.</li>
+ <li><b>Don't push too hard.</b> Work at a level you can control, and stop if something hurts beyond normal effort.</li>
+ <li><b>If you feel unwell</b> (dizzy, faint, short of breath or chest pain), stop straight away and seek medical help.</li>
+ <li><b>Training alone?</b> Let someone know where you are and when you expect to finish.</li></ul>
+ <button class="btn primary big" data-act="tr-safe-ok">Got it, let's train</button><p class="muted small" style="text-align:center">Shown at the start of each workout.</p></div>`;
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="tr-open"){const d=ensureDraft();if(!trStarted()&&S.draft.safety!==trKey())sheet("Train safely",SAFETY,true);else go("#train")}
+  else if(a==="tr-safe-ok"){ensureDraft();S.draft.safety=trKey();saveDraft();closeOverlay();go("#train")}});
+document.addEventListener("toggle",ev=>{const d=ev.target;if(d.dataset&&d.dataset.fold)prefSet("fold-"+d.dataset.fold,d.open?"1":"0")},true);
+
+/* ---- Home session: full exercise cards with how-to steps ---- */
+const HSTEPS={
+catcow:[["Start on all fours, hands under shoulders and knees under hips.","Breathe in and let your belly sink as you lift your chest and tailbone (cow).","Breathe out and round your back up towards the ceiling, chin to chest (cat)."],"Move slowly with your breath; there's no need to force the range."],
+wgs:[["Step into a deep lunge with your right foot forward and both hands on the floor.","Drop your right elbow towards the inside of your right foot.","Rotate your chest and reach your right arm up to the ceiling, then switch sides."],"Keep your back leg straight and active throughout."],
+hip9090:[["Sit tall with both knees bent at 90°, one leg in front and one to the side.","Keeping your feet on the floor, rotate both knees over to the other side.","Settle into the new 90/90 position, then switch back."],"Sit up tall; use your hands behind you for support if you need to."],
+shcirc:[["Stand tall with your arms straight out to the sides.","Make big, slow circles forwards.","Reverse and make the same circles backwards."],"Keep your shoulders down away from your ears."],
+ankle:[["Stand facing a wall, one foot a hand's width from it.","Keeping your heel down, bend your knee forward to touch the wall.","Return and repeat, then switch legs."],"If your knee reaches easily, move your foot a little further back."],
+hsquat:[["Stand with feet shoulder-width apart, toes slightly out.","Take 3 seconds to sit down between your heels, chest up.","Stand up smoothly by pushing through your whole foot."],"Knees track in line with your toes; go only as low as you can control."],
+hpush:[["Hands slightly wider than your shoulders, body in a straight line from head to heels.","Lower your chest towards the floor with elbows at about 45°.","Push back up to straight arms without letting your hips sag."],"Use your knees or a raised surface such as a sofa if needed."],
+hbss:[["Stand in front of a chair or sofa and rest the top of your back foot on it.","Lower straight down until your front thigh is about parallel to the floor.","Push through your front heel to stand back up; finish one side, then switch."],"Keep your front knee over your foot and your chest tall."],
+slgb:[["Lie on your back, knees bent, feet flat; lift one leg off the floor.","Drive through the heel on the floor to lift your hips until they're level.","Pause, lower slowly, then switch legs after your set."],"Keep your hips level; don't let one side drop."],
+birddog:[["Start on all fours with a flat back.","Reach one arm forward and the opposite leg back until both are in line with your body.","Hold for 2 seconds, return, then switch sides."],"Keep your hips square, as if balancing a glass of water on your lower back."],
+bear:[["Start on all fours, then lift your knees just off the floor.","Crawl forwards with small steps, moving opposite hand and foot together.","Crawl backwards to where you started."],"Keep your back flat and your knees low throughout."],
+wallsit:[["Stand with your back flat against a wall.","Slide down until your thighs are parallel to the floor, knees over ankles.","Hold the position while breathing steadily."],"Press your lower back into the wall; come up a little if your knees hurt."],
+hplank:[["Forearms on the floor, elbows directly under your shoulders.","Step your feet back so your body is straight from head to heels.","Hold, squeezing your glutes and bracing your stomach."],"Don't let your hips sag or pike up; breathe steadily."],
+splank:[["Lie on your side with your elbow under your shoulder and legs stacked.","Lift your hips so your body forms one straight line.","Hold, then switch sides."],"Bend your bottom knee to the floor to make it easier."],
+gbhold:[["Lie on your back, knees bent, feet flat and hip-width apart.","Push through your heels to lift your hips until they're level with knees and shoulders.","Hold there, squeezing your glutes."],"Avoid arching your lower back; the effort should be in your glutes."],
+hollow:[["Lie on your back and press your lower back into the floor.","Lift your shoulders, arms and legs just off the floor, keeping them long.","Hold while keeping your lower back down."],"Bend your knees or bring your arms in to make it easier."],
+superman:[["Lie face down with your arms stretched out in front.","Lift your arms, chest and legs slightly off the floor.","Hold, keeping your eyes on the floor."],"Lift only a few centimetres; this isn't about height."],
+hipflex:[["Kneel in a lunge with one knee on the floor (use a cushion).","Tuck your pelvis under and gently shift your hips forward.","Hold, then switch sides."],"You should feel it at the front of the hip on the kneeling side."],
+pigeon:[["From all fours, bring one shin forward across your body.","Stretch your back leg long behind you.","Fold forward as far as is comfortable and hold, then switch."],"Use a cushion under your hip if it doesn't reach the floor."],
+hamstr:[["Sit or stand with one leg straight out in front.","Hinge forward from your hips, keeping your back long.","Hold, then switch legs."],"Reach with your chest, not your nose, so your back stays flat."],
+chestdoor:[["Stand in a doorway and place your forearm on the frame, elbow at shoulder height.","Step through gently and turn your body away from that arm.","Hold, then switch sides."],"Ease into it; stop if you feel tingling down your arm."],
+child:[["Kneel and sit back on your heels.","Walk your hands forward and rest your forehead on the floor.","Breathe slowly and let your back relax."],"Widen your knees if that's more comfortable."]};
+const homeRow1=homeRow;
+function hVal(e,x,tg){const v=num(x.reps);if((e.k==="hold"||e.k==="stretch")&&v>0)return `${v} s`+(tg&&v>tg?` (+${v-tg})`:"");if(e.k==="reps"&&v>0)return `${v} reps`;return "done"}
+function hDoneRow(e,en,jj,wk){const n=en.sets.length;const all=en.sets.every(x=>x.done);const set=en.sets[jj];const tg=(e.k==="hold"||e.k==="stretch")?(en.t||holdTarget(e,wk)):null;const got=num(set.reps);
+  const best=Math.max(0,...en.sets.map(x=>num(x.reps)||0));
+  const main=all&&n>1&&(e.k==="hold"||e.k==="stretch")&&best>0?`Best ${best} s${tg&&best>tg?` <span class="pushb">+${best-tg} s final push</span>`:""}`:(e.k==="hold"||e.k==="stretch")&&got>0?`Held ${got} s${e.side?" per side":""}${tg&&got>tg?` <span class="pushb">+${got-tg} s final push</span>`:""}`:e.k==="reps"&&got>0?`${got} reps`:"Done";
+  const sub=all?`<span class="cpl">✓ Exercise complete</span>${n>1?` · ${en.sets.map((x,i)=>`R${i+1} ${hVal(e,x,tg)}`).join(" · ")}`:tg?` · target ${tg} s`:""}`:`Round ${jj+1} of ${n} done${tg?` · target ${tg} s`:""}`;
+  let r=homeRow1(e,en,jj,wk);if(all)r=r.replace(/<span class="held">[^<]*<\/span>/,"");
+  return r.replace('class="hrow ','class="hrow '+(all?"complete ":"")).replace(/<div class="tgt">[^<]*<\/div>/,`<div class="tgt">${main}</div><div class="hsub">${sub}</div>`)}
+function hSoFar(e,en,wk){const tg=(e.k==="hold"||e.k==="stretch")?(en.t||holdTarget(e,wk)):null;const d=en.sets.map((x,i)=>x.done?`R${i+1} ✓ ${hVal(e,x,tg)}`:null).filter(Boolean);return d.length?`<div class="hsofar">Done so far: ${d.join(" · ")}</div>`:""}
+homeRow=function(e,en,j,wk){const jj=Math.min(j,en.sets.length-1);const set=en.sets[jj];const H=HSTEPS[e.id];
+  if(set.done)return hDoneRow(e,en,jj,wk);
+  if(set.done||!H)return homeRow1(e,en,j,wk);
+  const last=isLogged(e)?lastFor(e.id):null;const tgt=e.k==="hold"||e.k==="stretch"?(en.t||holdTarget(e,wk)):null;
+  const tgtTxt=e.k==="hold"||e.k==="stretch"?`${tgt} s${e.side?" per side":""}`:e.k==="reps"?(/[a-z]/i.test(e.r)?e.r:e.r+" reps"):e.r;
+  const lastTxt=last?`Last: ${last.sets.map(x=>x.reps+(e.u==="sec"?"s":"")).join(" · ")}`:"";
+  return `<article class="hrow hcard" id="h-${e.id}"><button class="hpic" data-act="zoom" data-ex="${e.id}" aria-label="Enlarge ${esc(e.n)} illustration"><img src="${img(e.id)}" alt="${esc(e.n)}" loading="lazy"></button>
+   <div class="hc-top"><div style="min-width:0"><h3>${esc(e.n)}</h3><div class="tgt">${esc(tgtTxt)}</div></div><div class="hact">${setAct(e,set,jj,last)}</div></div>
+   ${en.sets.length>1?`<div class="hsub">Round ${jj+1} of ${en.sets.length}</div>`:""}${hSoFar(e,en,wk)}
+   <div class="mus"><b>Works:</b> ${esc(e.m)}${lastTxt?` · ${esc(lastTxt)}`:""}</div>
+   <ol class="hsteps">${H[0].map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <div class="htip"><b>Tip:</b> ${esc(H[1])}</div>
+   <div class="hc-foot"><button class="swlink" data-act="sw-open" data-ex="${e.id}">Swap or remove</button></div></article>`};
+
+/* ---- timed holds and stretches: final push past the target ---- */
+const OVER_MAX=180;
+hoNext=function(){const H=HT;
+  if(H.phase==="ready"||H.phase==="switch"){H.phase="hold";H.total=H.target*1000;H.end=Date.now()+H.total;H.last=null;cue.start();$("ho-ring").setAttribute("stroke-dashoffset","0");hoPaint();return}
+  if(H.phase==="hold"){H.phase="over";H.overStart=Date.now();H.last=null;(H.side<H.sides-1?cue.side:cue.finish)();$("ho-ring").setAttribute("stroke-dashoffset","0");hoPaint();replay($("ho-num"),"tickpop");return}};
+function hoExtra(){const H=HT;return Math.floor((Date.now()-H.overStart)/1000)}
+const hoPaint0=hoPaint;
+hoPaint=function(){const H=HT;if(!H)return;if(H.phase!=="over"){hoPaint0();$("ho-pause").hidden=false;return}
+  const last=H.side>=H.sides-1;const x=hoExtra();
+  $("holdov").className="holdov hold over";
+  $("ho-phase").textContent=x<1?"Target reached!":"Final push";
+  $("ho-num").textContent=x<1?"✓":"+"+x;
+  $("ho-sub").textContent=x<1?`${H.target} s done. Keep going for a final push, or finish now.`:`${H.target+x} s in total`;
+  $("ho-adj").style.visibility="hidden";$("ho-pause").hidden=true;
+  $("ho-stop").textContent=last?(x<3?`Finish at ${H.target} s`:`Finish at ${H.target+x} s`):"Next side"};
+const hoTick0=hoTick;
+hoTick=function(){const H=HT;if(!H||H.paused)return;
+  if(H.phase!=="over")return hoTick0();
+  const x=hoExtra();if(x!==H.last){H.last=x;hoPaint();if(x>0&&x%10===0)cue.half()}
+  if(x>=OVER_MAX)hoStop()};
+function hoHeld(){const H=HT;const x=hoExtra();return H.target+(x<3?0:x)}
+function hoFinish(sec){const H=HT;clearInterval(H.timer);H.phase="done";$("holdov").className="holdov hold done";$("ho-phase").textContent="Done";$("ho-num").textContent="✓";
+  $("ho-sub").textContent=`${sec} s${H.sides>1?" each side":""}`;$("ho-pause").hidden=false;setTimeout(()=>{if(HT===H)hoComplete(sec)},motionOn()?900:150)}
+const hoStop0=hoStop;
+hoStop=function(){const H=HT;if(!H)return;
+  if(H.phase==="over"){const held=hoHeld();H.held=(H.held||[]).concat(held);
+    if(H.side<H.sides-1){H.side++;H.phase="switch";H.total=5000;H.end=Date.now()+5000;H.last=null;cue.side();$("ho-ring").setAttribute("stroke-dashoffset","0");hoPaint();clearInterval(H.timer);H.timer=setInterval(hoTick,100);return}
+    hoFinish(Math.min(...H.held));return}
+  if(H.held&&H.held.length&&H.phase==="hold"){const el=Math.round((H.total-hoLeft())/1000);if(el>=3){hoComplete(Math.min(el,...H.held));return}}
+  if(H.held&&H.held.length&&H.phase==="switch"){hoComplete(Math.min(...H.held));return}
+  hoStop0()};
+
+/* stretches: keep the time held too */
+const hoComplete0=hoComplete;
+hoComplete=function(sec){const H=HT;if(H&&sec!=null){const e=EXBY[H.ex];if(e&&e.k==="stretch"){const en=ensureDraft().entries[H.ex];if(en&&en.sets[H.j])en.sets[H.j].reps=String(sec)}}return hoComplete0(sec)};
+Object.values(EXBY).forEach(e=>{if(e&&e.k==="stretch"&&!e.u)e.u="sec"});WORKOUTS.forEach(w=>w.ex.forEach(e=>{if(e.k==="stretch"&&!e.u)e.u="sec"}));
 
 render();
 connect();
