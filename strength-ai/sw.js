@@ -1,6 +1,8 @@
 // My Strength AI service worker: keeps the app working offline.
 // It only touches its own caches (names starting "strength-ai-"), so it never clears Strength Log's.
-const VERSION="strength-ai-v0-4-1";
+// Exercise illustrations live in their own cache, so an ordinary app update doesn't download them again.
+const VERSION="strength-ai-v0-6";
+const ILLCACHE="strength-ai-ill-876-1";
 const PRECACHE=[
  "./",
  "index.html",
@@ -66,11 +68,12 @@ const PRECACHE=[
  "img/wgs.webp"
 ];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("strength-ai-")&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("strength-ai-")&&k!==VERSION&&k!==ILLCACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const req=e.request;if(req.method!=="GET")return;
   const url=new URL(req.url);
-  if(url.origin!==location.origin&&!url.hostname.endsWith("gstatic.com")&&!url.hostname.endsWith("googleapis.com")&&url.hostname!=="raw.githubusercontent.com")return; // recognition requests go straight to the network
+  if(url.origin!==location.origin&&!url.hostname.endsWith("gstatic.com")&&!url.hostname.endsWith("googleapis.com"))return; // recognition requests go straight to the network
   if(req.mode==="navigate"){e.respondWith(fetch(req).then(r=>{const c=r.clone();caches.open(VERSION).then(x=>x.put("index.html",c));return r}).catch(()=>caches.open(VERSION).then(x=>x.match("index.html"))));return}
-  e.respondWith(caches.open(VERSION).then(x=>x.match(req)).then(hit=>hit||fetch(req).then(r=>{if(r.ok||r.type==="opaque"){const c=r.clone();caches.open(VERSION).then(x=>x.put(req,c))}return r})));
+  const store=url.pathname.includes("/ill/pack")?ILLCACHE:VERSION;
+  e.respondWith(caches.open(store).then(x=>x.match(req)).then(hit=>hit||fetch(req).then(r=>{if(r.ok){const c=r.clone();caches.open(store).then(x=>x.put(req,c))}return r})));
 });
