@@ -747,6 +747,20 @@ details.fold>*:not(summary){margin:0 12px 12px}
 .upc .u.wk.now .wkd span{color:var(--good)}
 .upc .u.wk .wkr b{font:700 24px/1 var(--display)}
 .sucard h2{text-transform:none;letter-spacing:0}
+.upc .u.wk{font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.upc .u.wk:active{transform:scale(.98)}
+.wkhint{text-align:center;margin-top:8px}
+.wkhero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px}
+.wkhero img{width:120px;height:120px;object-fit:contain;background:#f2f5f9;border-radius:10px}
+.wkhero h1{margin:0 0 4px;font-size:28px;line-height:1.05}
+.wklist{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}
+.wksec{margin:12px 0 2px;font-size:16px}
+.wkrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.wkpic{width:84px;height:64px;border:0;padding:3px;background:var(--plate);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+.wkpic img{max-width:100%;max-height:100%;object-fit:contain}
+.wkcardio{font-size:28px;cursor:default}
+.wkinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wkinfo .tgt{font-weight:700;color:var(--accent);font-size:14px}
 
 </style>
 </head>
@@ -994,11 +1008,11 @@ async function awake(on){wantAwake=on;try{if(on){if(!wl&&navigator.wakeLock&&doc
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&wantAwake)awake(true)});
 
 /* ---------- views ---------- */
-function route(){let h=(location.hash||"#today").slice(1);if(h==="history")h="calendar";return ["today","train","scan","machine","find","sedit","setup","guide","groups","progress","calendar","settings","plan","build"].includes(h)?h:"today"}
-function renderTabs(){let r=route();if(r==="plan"||r==="build")r="today";if(r==="machine")r="scan";if(r==="find"||r==="setup")r=r==="find"?"guide":"today";if(r==="sedit"||r==="train")r="today";if(r==="groups")r="guide";document.getElementById("tabs").innerHTML=[["today","Home"],["scan","Scan"],["guide","Guide"],["progress","Progress"],["calendar","Calendar"],["settings","Settings"]].map(([k,l])=>`<a href="#${k}" ${r===k?'aria-current="page"':""}>${ICON[k]}${l}</a>`).join("")}
+function route(){let h=(location.hash||"#today").slice(1);if(h==="history")h="calendar";return ["today","train","workout","scan","machine","find","sedit","setup","guide","groups","progress","calendar","settings","plan","build"].includes(h)?h:"today"}
+function renderTabs(){let r=route();if(r==="plan"||r==="build")r="today";if(r==="machine")r="scan";if(r==="find"||r==="setup")r=r==="find"?"guide":"today";if(r==="sedit"||r==="train"||r==="workout")r="today";if(r==="groups")r="guide";document.getElementById("tabs").innerHTML=[["today","Home"],["scan","Scan"],["guide","Guide"],["progress","Progress"],["calendar","Calendar"],["settings","Settings"]].map(([k,l])=>`<a href="#${k}" ${r===k?'aria-current="page"':""}>${ICON[k]}${l}</a>`).join("")}
 function render(){regUex();const r=route();const ent=!!S.enterNext||r!==S.lastRoute||(r==="groups"&&S.gsel!==S.lastG);S.enterNext=false;S.lastRoute=r;S.lastG=S.gsel;renderTabs();$("tabs").classList.toggle("enter",ent&&motionOn());const m=document.getElementById("main");
   const keep=document.activeElement&&document.activeElement.id;
-  m.innerHTML=r==="scan"?viewScan():r==="machine"?viewMachine():r==="find"?viewFind():r==="sedit"?viewSEdit():r==="setup"?viewSetup():r==="today"?viewHome():r==="train"?viewToday():r==="guide"?viewGuide():r==="groups"?viewGroups():r==="progress"?viewProgress():r==="calendar"?viewCalendar():r==="plan"?viewPlan():r==="build"?viewBuild():viewSettings();
+  m.innerHTML=r==="scan"?viewScan():r==="machine"?viewMachine():r==="find"?viewFind():r==="sedit"?viewSEdit():r==="setup"?viewSetup():r==="today"?viewHome():r==="train"?viewToday():r==="workout"?viewWk():r==="guide"?viewGuide():r==="groups"?viewGroups():r==="progress"?viewProgress():r==="calendar"?viewCalendar():r==="plan"?viewPlan():r==="build"?viewBuild():viewSettings();
   if(keep){const el=document.getElementById(keep);if(el&&el.tagName==="INPUT")el.focus()}
   if(r==="guide")gApply();if(ent)enterAnim(m);
   awake(!!HT||(r==="train"&&S.draft&&(S.draft.current==="D"||((wdef(S.draft.current)||{ex:[]}).ex.some(e=>e.k==="hold"||e.k==="stretch")))));
@@ -2957,7 +2971,7 @@ function wkKind(id){const w=wdef(id)||{};const n=((w.name||"")+" "+(w.pill||""))
   if(id==="D"||/home/.test(n))return "home";if(/lower|leg|glute/.test(n))return "lower";if(/upper|push|pull|arm|chest|back|shoulder/.test(n))return "upper";return "full"}
 statusCard=function(nx){if(S.noStatus)return "";const h=statusCard0(nx);const up=upcoming(4);const t=todayISO();const ready=/class="status ready"/.test(h);
   const grid=`<div class="upc wkgrid" aria-label="Upcoming schedule">${up.map((u,k)=>{const w=wdef(u.id)||{name:u.id};const day=u.date===t?"Today":u.date===isoAdd(t,1)?"Tomorrow":new Date(u.date+"T12:00").toLocaleDateString(undefined,{weekday:"short"});
-    return `<div class="u wk ${k===0&&ready?"now":""}"><i style="background:var(${wvar(u.id)})"></i><div class="wkimg"><img src="${WKIMG[wkKind(u.id)]}" alt="" loading="lazy"></div><div class="wkmeta"><div class="wkr"><b>${esc(wletter(u.id))}</b><div class="wkd"><span>${day}</span><em>${new Date(u.date+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"})}</em></div></div><span class="un">${esc(w.name)}</span></div></div>`}).join("")}</div>`;
+    return `<button class="u wk ${k===0&&ready?"now":""}" data-act="wk-open" data-w="${u.id}" aria-label="View ${esc(w.name)} exercises"><i style="background:var(${wvar(u.id)})"></i><div class="wkimg"><img src="${WKIMG[wkKind(u.id)]}" alt="" loading="lazy"></div><div class="wkmeta"><div class="wkr"><b>${esc(wletter(u.id))}</b><div class="wkd"><span>${day}</span><em>${new Date(u.date+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short"})}</em></div></div><span class="un">${esc(w.name)}</span></div></button>`}).join("")}</div><div class="muted small wkhint">Tap a workout to see its exercises</div>`;
   const a=h.indexOf('<div class="upc"');return a<0?h:h.slice(0,a)+grid+"</div>"};
 function backupBanner(){if(HOST!=="pwa")return "";const ba=backupAge();if(S.sessions.length>=3&&(ba==null||ba>=14))return `<div class="banner"><span>${ba==null?"You haven't saved a backup yet.":`Last backup was ${ba} days ago.`} Your log lives only on this phone.</span><a class="btn" href="#settings" style="text-decoration:none">Back up</a></div>`;return ""}
 function viewHome(){ensureDraft();const nx=nextWorkout();const cur=S.draft.current;const w=wdef(cur);
@@ -3065,6 +3079,26 @@ const hoComplete0=hoComplete;
 hoComplete=function(sec){const H=HT;if(H&&sec!=null){const e=EXBY[H.ex];if(e&&e.k==="stretch"){const en=ensureDraft().entries[H.ex];if(en&&en.sets[H.j])en.sets[H.j].reps=String(sec)}}return hoComplete0(sec)};
 Object.values(EXBY).forEach(e=>{if(e&&e.k==="stretch"&&!e.u)e.u="sec"});WORKOUTS.forEach(w=>w.ex.forEach(e=>{if(e.k==="stretch"&&!e.u)e.u="sec"}));
 function wlc(n){n=String(n||"");return /\s[A-Z0-9]$/.test(n)?n:n.toLowerCase()}
+
+/* ---- tap a workout card on Home: preview its exercises ---- */
+function wkTarget(e){if(e.id==="cardio"||e.isCardio)return e.lab?e.lab:"Treadmill or bike";const r=e.r||"";if(e.k==="check"||e.k==="stretch")return r;return (e.s&&e.s>1?`${e.s} × `:"")+r}
+function viewWk(){const id=S.wkv&&wdef(S.wkv)?S.wkv:S.draft.current;const w=wdef(id);
+  const d=S.draft.workouts&&S.draft.workouts[id];const started=!!(d&&Object.values(d.entries||{}).some(en=>(en.sets||[]).some(x=>x.done)));
+  let h=`<section class="view"><div class="trhead"><a class="btn ghost sm backbtn" href="#today" style="text-decoration:none">‹ Home</a><span class="eyebrow">Workout ${esc(wletter(id))}</span></div>
+  <div class="wkhero"><img src="${WKIMG[wkKind(id)]}" alt=""><div><h1>${esc(w.name)}</h1><div class="muted">${esc(w.tag||"")}${w.focus?` · ${esc(w.focus)}`:""}</div><div class="muted small">${w.ex.length} exercises${typeof estMins==="function"&&w.mins?` · about ${w.mins} min`:""}</div></div></div>
+  <div class="wklist">`;
+  let sec=null;
+  for(const e0 of w.ex){const e=Object.assign({},EXBY[e0.id]||{},e0);
+    if(e.sec&&e.sec!==sec&&typeof SECS!=="undefined"&&SECS[e.sec]){sec=e.sec;h+=`<h2 class="wksec">${esc(SECS[e.sec].title)}</h2>`}
+    const pic=e.id==="cardio"?"":img(e.id);
+    h+=`<div class="wkrow">${pic?`<button class="wkpic" data-act="zoom" data-ex="${e.id}" aria-label="Enlarge ${esc(e.n||e.id)}"><img src="${pic}" alt="" loading="lazy"></button>`:`<div class="wkpic wkcardio">🏃</div>`}
+      <div class="wkinfo"><b>${esc(e.lab||e.n||e.id)}</b><span class="tgt">${esc(wkTarget(e))}</span>${e.m?`<span class="muted small">${esc(e.m)}</span>`:""}</div></div>`}
+  h+=`</div><div class="sticky-save"><button class="btn primary big" data-act="wk-begin" data-w="${id}">${started?"Continue training":"Begin training"}</button></div></section>`;
+  return h}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="wk-open"){S.wkv=b.dataset.w;go("#workout");window.scrollTo(0,0)}
+  else if(a==="wk-begin"){const id=b.dataset.w;if(S.draft.current!==id){S.draft.current=id;S.confirm=null;S.round={};saveDraft()}
+    ensureDraft();if(!trStarted()&&S.draft.safety!==trKey())sheet("Train safely",SAFETY,true);else go("#train")}});
 
 render();
 connect();
