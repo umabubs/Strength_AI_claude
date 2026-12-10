@@ -1,7 +1,7 @@
 // My Strength AI service worker: keeps the app working offline.
 // It only touches its own caches (names starting "strength-ai-"), so it never clears Strength Log's.
 // Exercise illustrations live in their own cache, so an ordinary app update doesn't download them again.
-const VERSION="strength-ai-v0-7c";
+const VERSION="strength-ai-v0-7d";
 const ILLCACHE="strength-ai-ill-876-1";
 const PRECACHE=[
  "./",

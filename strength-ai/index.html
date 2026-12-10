@@ -789,7 +789,7 @@ details.fold>*:not(summary){margin:0 12px 12px}
 </div>
 
 <script>
-const HOST="pwa";const IMG=null;const APP_VERSION="0.7-ai";
+const HOST="pwa";const IMG=null;const APP_VERSION="0.7.1-ai";
 const ICON={
  today:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
  guide:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
@@ -1572,8 +1572,8 @@ document.addEventListener("click",ev=>{
   else if(a==="b-cancel"){S.build=null;go("#plan")}
   else if(a==="b-save"){const B=S.build;if(!B||!B.ex.length)return;const name=B.name.trim()||"Custom";
     const ex=B.ex.map(x=>{const e=EXBY[x.id];const o={id:x.id,s:Math.max(1,Math.min(10,parseInt(x.s)||e.s||3)),r:String(x.r||e.r||"")};if(e.k==="hold"||e.k==="stretch")o.t=Math.max(5,Math.min(600,parseInt(x.t)||e.t||30));return o});
-    let c=B.id&&customBy(B.id);const isNew=!c;if(c){c.name=name;c.ex=ex}else{c={id:"c-"+Date.now().toString(36),name,ex,created:todayISO()};S.settings.customs.push(c)}
-    const dw=S.draft&&S.draft.workouts&&S.draft.workouts[c.id];if(dw){for(const k in dw.entries)if(!ex.some(x=>x.id===k)&&!dw.entries[k].sets.some(s=>s.done||s.kg||s.reps))delete dw.entries[k];saveDraft()}
+    let c=B.id&&customBy(B.id);const isNew=!c;if(c){c.name=name;c.ex=ex.map(o=>{const p=c.ex.find(y=>y.id===o.id);return p?Object.assign({},p,o):o})}else{c={id:"c-"+Date.now().toString(36),name,ex,created:todayISO()};S.settings.customs.push(c)}
+    const dw=S.draft&&S.draft.workouts&&S.draft.workouts[c.id];if(dw){for(const k in dw.entries)if(!ex.some(x=>x.id===k)&&!dw.entries[k].sets.some(s=>s.done||s.kg||s.reps))delete dw.entries[k];if(Array.isArray(dw.exs))dw.exs=todayMerge(dw,c.ex,dw.exs);saveDraft()}
     saveSettings();S.build=null;const cid=c.id;go("#plan",()=>{if(isNew)openUseSheet(cid,true);else toast("Programme saved")})}
   else if(a==="use-open"){openUseSheet(b.dataset.c)}
   else if(a==="usescope"){S.useScope=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)))}
@@ -2359,6 +2359,9 @@ function snapEx(w){const W=WBY[w]?wEdited(w):null;return W?W.ex.map(snap1):[]}
 function wdef(id){const W=WBY[id]?wEdited(id):customW(id);if(!W)return W;const d=S.draft&&S.draft.workouts&&S.draft.workouts[id];if(!d||!Array.isArray(d.exs))return W;
   return Object.assign({},W,{ex:d.exs.map(x=>EXBY[x.id]?Object.assign({},EXBY[x.id],x):null).filter(Boolean)})}
 const wdefD=wdef;
+/* edits saved mid-session also apply to today's list; exercises already logged today are kept */
+function todayMerge(d,list,cur){const out=list.map(x=>Object.assign({},x));const ids=new Set(out.map(x=>x.id));
+  (cur||[]).forEach((x,i)=>{if(ids.has(x.id))return;const en=d.entries&&d.entries[x.id];if(en&&en.sets.some(s=>s.done||s.kg||s.reps)){out.splice(Math.min(i,out.length),0,Object.assign({},x));ids.add(x.id)}});return out}
 function newEntry(e,wk){return {sets:Array.from({length:setsFor(e,wk)},()=>({kg:"",reps:"",done:false}))}}
 
 /* bodyweight and units */
@@ -2537,7 +2540,7 @@ function seAdd(id){const E=S.se;if(!E||!EXBY[id])return false;if(E.ex.some(x=>x.
 function seSave(){const E=S.se;if(!E)return;const W=WBY[E.w];
   const d=S.draft&&S.draft.workouts&&S.draft.workouts[E.w];
   let reord=false;if(d&&hasData(E.w)){const cur=Array.isArray(d.exs)?d.exs:snapEx(E.w);const ids=l=>l.map(x=>x.id).sort().join(",");
-    if(ids(cur)===ids(E.ex)){d.exs=E.ex.map(x=>Object.assign({},x));reord=cur.map(x=>x.id).join()!==E.ex.map(x=>x.id).join()}else if(!Array.isArray(d.exs))d.exs=cur}else if(d){delete S.draft.workouts[E.w]}
+    if(ids(cur)===ids(E.ex)){d.exs=E.ex.map(x=>Object.assign({},x));reord=cur.map(x=>x.id).join()!==E.ex.map(x=>x.id).join()}else d.exs=todayMerge(d,E.ex,cur)}else if(d){delete S.draft.workouts[E.w]}
   if(JSON.stringify(E.ex)===JSON.stringify(seDefault(E.w)))delete S.settings.sedit[E.w];else S.settings.sedit[E.w]=E.ex.map(x=>Object.assign({},x));
   saveSettings();if(S.draft)saveDraft();S.se=null;go("#train");toast(reord?`New order saved and applied to today's ${W.tag}`:`Exercise changes saved for ${W.tag}`)}
 
